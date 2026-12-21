@@ -185,14 +185,14 @@ summary .count{color:var(--muted);font-weight:400;font-size:14px;margin-left:aut
     var headers = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + TOKEN, 'X-GitHub-Api-Version': '2022-11-28' };
     if (opt.body) headers['Content-Type'] = 'application/json';
     return fetch(API + path, { method: opt.method || 'GET', headers: headers, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store' })
-      .catch(function () { var e = new Error('net'); e.net = true; throw e; })
+      .catch(function (x) { var e = new Error(x && x.message || 'net'); e.net = true; throw e; })
       .then(function (r) {
         if (!r.ok) return r.text().then(function (t) { var e = new Error('GitHub ' + r.status + ': ' + t.slice(0, 160)); e.status = r.status; throw e; });
         return r.status === 204 ? null : r.json();
       });
   }
   function humanErr(e) {
-    if (e && e.net) return 'Нет связи с сервером сайта. Проверьте интернет и попробуйте ещё раз через минуту.';
+    if (e && e.net) return 'Нет связи с сервером сайта. Проверьте интернет и попробуйте ещё раз через минуту. (' + e.message + ')';
     if (e && (e.status === 401 || e.status === 403)) return 'Сервер не принял ключ доступа. Напишите тому, кто делал сайт.';
     return 'Не получилось: ' + (e && e.message ? e.message : e);
   }
@@ -210,8 +210,10 @@ summary .count{color:var(--muted);font-weight:400;font-size:14px;margin-left:aut
     msg.className = 'msg';
     if (f.pass.value !== f.pass2.value) { msg.className = 'msg err'; msg.textContent = 'Пароли не совпадают'; return; }
     if (f.pass.value.length < 10) { msg.className = 'msg err'; msg.textContent = 'Пароль короче 10 символов'; return; }
+    var tok = f.token.value.replace(/\s+/g, '');
+    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)) { msg.className = 'msg err'; msg.textContent = 'Это не похоже на ключ GitHub. Он начинается с github_pat_ и состоит только из латинских букв, цифр и знака _. Скопируйте его заново кнопкой копирования на GitHub.'; return; }
     btn.disabled = true; msg.textContent = 'Шифрую и сохраняю…';
-    TOKEN = f.token.value.trim();
+    TOKEN = tok;
     var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
     var payload;
     deriveKey(f.login.value, f.pass.value, salt, ITER)
