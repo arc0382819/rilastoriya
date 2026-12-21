@@ -303,3 +303,13 @@ h1,h2,h3,p,figure,blockquote{margin:0}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js .reveal{opacity:1;transform:none}
 }
+
+/* акция: блок включает владелец в админке */
+.promo{padding:0 0 clamp(24px,4vw,44px)}
+.promo[hidden]{display:none}
+.promo-card{position:relative;max-width:760px;margin:0 auto;padding:28px clamp(20px,4vw,36px) 24px;background:var(--sticker-bg);color:var(--sticker-ink);box-shadow:var(--shadow-paper);border-left:6px solid var(--brand);transform:rotate(-.5deg)}
+.promo-label{font-family:var(--f-hand);font-size:28px;line-height:1;color:var(--brand-on-paper)}
+.promo-title{margin-top:8px;font-family:var(--f-display);font-size:clamp(24px,3.4vw,34px);line-height:1.15}
+.promo-text{margin-top:8px;color:var(--muted-on-paper);white-space:pre-line}
+.promo-text:empty{display:none}
+.owner-link{color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
